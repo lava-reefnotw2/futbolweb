@@ -14,8 +14,8 @@ $apps = @(
     @{ Folder='config-server'; Jar='config-server'; Port=8888; LogName='config-server'; WaitUrl='http://localhost:8888/application/default'; ExtraArgs=@() },
     @{ Folder='eureka'; Jar='eureka'; Port=8761; LogName='eureka'; WaitUrl='http://localhost:8761'; ExtraArgs=@() },
     @{ Folder='ServicioLigasyEquipos'; Jar='servicio-ligas-equipos'; Port=8081; LogName='servicio-ligas-equipos-8081'; WaitUrl=''; ExtraArgs=@() },
-    @{ Folder='ServicioLigasyEquipos'; Jar='servicio-ligas-equipos'; Port=8082; LogName='servicio-ligas-equipos-8082'; WaitUrl=''; ExtraArgs=@('--server.port=8082') },
-    @{ Folder='ServicioPartidos'; Jar='servicio-partidos'; Port=8083; LogName='servicio-partidos'; WaitUrl=''; ExtraArgs=@() },
+    @{ Folder='ServicioLigasyEquipos'; Jar='servicio-ligas-equipos'; Port=8083; LogName='servicio-ligas-equipos-8083'; WaitUrl=''; ExtraArgs=@('--server.port=8083') },
+    @{ Folder='ServicioPartidos'; Jar='servicio-partidos'; Port=8084; LogName='servicio-partidos'; WaitUrl=''; ExtraArgs=@() },
     @{ Folder='GatewayFutbol'; Jar='gateway-futbol'; Port=8080; LogName='gateway-futbol'; WaitUrl=''; ExtraArgs=@() }
 )
 foreach ($app in $apps) {

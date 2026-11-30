@@ -5,11 +5,11 @@
 | config-server | 8888 | Configuración centralizada desde Git (`config-repo/`) | Ninguna |
 | eureka | 8761 | Registro y descubrimiento | Ninguna |
 | GatewayFutbol | 8080 | HTML, CSS, JavaScript y rutas HTTP con `lb://` | Ninguna |
-| ServicioLigasyEquipos | 8081 / 8082 | Ligas, equipos y pertenencia a ligas (2 réplicas) | ejemplo |
-| ServicioPartidos | 8083 | Registrar resultados, consultar partidos y calcular clasificación | ejemplo |
+| ServicioLigasyEquipos | 8081 / 8083 | Ligas, equipos y pertenencia a ligas (2 réplicas) | ejemplo |
+| ServicioPartidos | 8084 | Registrar resultados, consultar partidos y calcular clasificación | ejemplo |
 
 Java 21 o superior. Se mantienen Spring Boot 4.1.1 y Spring Cloud 2025.1.3, como en Eureka.
-`ServicioLigasyEquipos` admite múltiples réplicas usando el puerto dinámico (`PORT` o `--server.port=8082`). Cada aplicación tiene su propio `pom.xml` y puede abrirse y ejecutarse en el IDE.
+`ServicioLigasyEquipos` admite múltiples réplicas usando el puerto dinámico (`PORT` o `--server.port=8083`). Cada aplicación tiene su propio `pom.xml` y puede abrirse y ejecutarse en el IDE.
 
 ## Datos existentes
 
@@ -37,7 +37,7 @@ Se conserva la credencial local previa como valor predeterminado. En otros entor
 1. Iniciar MySQL con la base original ejemplo y sus tablas existentes.
 2. Iniciar `config-server` (`8888`), que lee `config-repo/` desde el repositorio Git configurado (`CONFIG_GIT_URI`, predeterminado `https://github.com/lava-reefnotw2/futbolweb.git`, rama `main`).
 3. Iniciar `eureka` y abrir http://localhost:8761.
-4. Iniciar `ServicioLigasyEquipos` en `8081` y una segunda réplica en `8082` (`--server.port=8082`), junto con `ServicioPartidos` (`8083`).
+4. Iniciar `ServicioLigasyEquipos` en `8081` y una segunda réplica en `8083` (`--server.port=8083`), junto con `ServicioPartidos` (`8084`).
 5. Iniciar `GatewayFutbol` (`8080`).
 6. Esperar a que Eureka muestre `SERVICIO-LIGAS-EQUIPOS` (2 instancias), `SERVICIO-PARTIDOS` y `GATEWAY-FUTBOL` en estado UP.
 7. Abrir http://localhost:8080. La página debe abrirse a través del gateway, no como archivo local.
@@ -52,8 +52,8 @@ Eureka y los clientes tardan unos segundos en registrar y actualizar su catálog
 ```mermaid
 flowchart LR
     Navegador -->|HTML, CSS, JS y /api/...| Gateway[Gateway :8080]
-    Gateway -->|ligas y equipos| Ligas[ServicioLigasyEquipos :8081]
-    Gateway -->|partidos y clasificación| Partidos[ServicioPartidos :8083]
+    Gateway -->|ligas y equipos| Ligas[ServicioLigasyEquipos :8081 / :8083]
+    Gateway -->|partidos y clasificación| Partidos[ServicioPartidos :8084]
     Partidos -->|API: participantes y validación| Ligas
     Ligas --> Catalogo[(MySQL ejemplo)]
     Partidos --> Resultados[(MySQL ejemplo: tabla partido)]
@@ -64,7 +64,7 @@ flowchart LR
 
 Eureka funciona como directorio: las respuestas de las APIs no pasan a través de Eureka.
 Tanto `GatewayFutbol` (`lb://servicio-ligas-equipos` y `lb://servicio-partidos`) como `ServicioPartidos` (`http://servicio-ligas-equipos`) usan Spring Cloud LoadBalancer con Eureka para balancear peticiones entre instancias activas.
-`ServicioLigasyEquipos` incluye la cabecera `X-Instancia-Puerto` en sus respuestas para identificar qué réplica (`8081` u `8082`) atendió la consulta.
+`ServicioLigasyEquipos` incluye la cabecera `X-Instancia-Puerto` en sus respuestas para identificar qué réplica (`8081` u `8083`) atendió la consulta.
 Para esta ejecución local, Eureka, el gateway y ambos microservicios configuran
 `eureka.instance.hostname=localhost` y `eureka.instance.prefer-ip-address=false`.
 Así las instancias se anuncian con `localhost` y su puerto.
@@ -79,8 +79,7 @@ Después de cambiar estas propiedades hay que reiniciar las aplicaciones; si se 
 | Guardar el formulario de resultado | POST /api/partidos | Partidos |
 
 El JavaScript usa rutas relativas. En la pestaña Red/Network del navegador todas las peticiones aparecen en el puerto 8080.
-El salto hacia 8081 o 8083 ocurre en el servidor. Se configura en `GatewayFutbol/src/main/resources/application.properties`
-con `http://localhost:8081` y `http://localhost:8083`. El gateway mantiene su registro en Eureka, pero sus rutas no requieren descubrimiento. Si cambia un puerto, hay que actualizar la URI correspondiente.
+El salto hacia las réplicas de `servicio-ligas-equipos` (`8081` / `8083`) o `servicio-partidos` (`8084`) ocurre en el gateway usando `lb://servicio-ligas-equipos` y `lb://servicio-partidos` (configurado en `config-repo/gateway-futbol.properties` y como respaldo en `GatewayFutbol/src/main/resources/application.properties`), resolviendo las instancias activas mediante Eureka.
 Se conserva la ruta y el método HTTP: el gateway también reenvía el cuerpo JSON del POST y la respuesta 201 del servicio.
 
 Al guardar, Partidos comprueba que los equipos existen, que son distintos, que pertenecen a la liga y que los goles no son negativos.
