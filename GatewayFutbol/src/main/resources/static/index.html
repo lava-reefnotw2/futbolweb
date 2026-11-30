@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistema de Fútbol | Ligas y Partidos</title>
+  <link rel="stylesheet" href="css/estilos.css?v=20261004d">
+
+  <!-- Estilos embebidos directos para garantizar renderizado perfecto sin problemas de caché del navegador -->
+  <style>
+    /* Carrusel de Ligas */
+    .carousel-container {
+      position: relative;
+      margin: 1.25rem 0 2rem;
+      padding: 0 10px;
+    }
+
+    .carousel-nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2px solid #e2e8f0;
+      color: #0f172a;
+      font-size: 1.3rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 20;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+      transition: all 0.25s ease;
+      user-select: none;
+    }
+
+    .carousel-nav-btn:hover {
+      background: #16a34a;
+      color: #ffffff;
+      border-color: #16a34a;
+      transform: translateY(-50%) scale(1.1);
+      box-shadow: 0 8px 22px rgba(22, 163, 74, 0.35);
+    }
+
+    .carousel-nav-btn.prev {
+      left: -15px;
+    }
+
+    .carousel-nav-btn.next {
+      right: -15px;
+    }
+
+    .carousel-track {
+      display: flex !important;
+      flex-direction: row !important;
+      gap: 1.25rem;
+      overflow-x: auto;
+      scroll-behavior: smooth;
+      padding: 0.75rem 0.5rem 1.25rem;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .carousel-track::-webkit-scrollbar {
+      display: none;
+    }
+
+    .carousel-card {
+      flex: 0 0 260px !important;
+      min-width: 260px !important;
+      max-width: 260px !important;
+      background: #ffffff;
+      border-radius: 14px;
+      border: 2px solid #e2e8f0;
+      padding: 1.35rem 1.25rem;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: space-between;
+      user-select: none;
+    }
+
+    .carousel-card:hover {
+      transform: translateY(-5px);
+      border-color: #86efac;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    }
+
+    .carousel-card.active {
+      border-color: #16a34a !important;
+      background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%) !important;
+      box-shadow: 0 10px 28px rgba(22, 163, 74, 0.22) !important;
+      transform: translateY(-5px);
+    }
+
+    .carousel-card-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: #16a34a;
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.25rem 0.65rem;
+      border-radius: 20px;
+      letter-spacing: 0.5px;
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: all 0.25s ease;
+    }
+
+    .carousel-card.active .carousel-card-badge {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .carousel-card-header {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .carousel-card-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 12px;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid #e2e8f0;
+      transition: all 0.25s ease;
+      flex-shrink: 0;
+      padding: 6px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    }
+
+    .carousel-card.active .carousel-card-icon {
+      background: #ffffff;
+      border-color: #16a34a;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.2);
+    }
+
+    .league-logo-img {
+      width: 40px;
+      height: 40px;
+      max-width: 40px;
+      max-height: 40px;
+      object-fit: contain;
+      display: block;
+      margin: auto;
+    }
+
+    .carousel-card-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.3;
+    }
+
+    .carousel-card-subtitle {
+      font-size: 0.8rem;
+      color: #64748b;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-top: 0.15rem;
+    }
+
+    .carousel-card-footer {
+      margin-top: 1rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #16a34a;
+    }
+
+    .carousel-indicators {
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-top: 0.25rem;
+    }
+
+    .carousel-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #cbd5e1;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .carousel-dot.active {
+      width: 28px;
+      border-radius: 10px;
+      background: #16a34a;
+    }
+
+    /* Dimensionamiento simétrico general */
+    .nav-container {
+      max-width: 1420px !important;
+      width: 100% !important;
+      margin: 0 auto !important;
+      box-sizing: border-box !important;
+    }
+
+    .main-container {
+      max-width: 1420px !important;
+      width: 100% !important;
+      margin: 1.5rem auto !important;
+      padding: 0 1.5rem !important;
+      box-sizing: border-box !important;
+    }
+
+    /* Módulo Unificado de Liga Activa */
+    .unified-display-section {
+      animation: fadeIn 0.3s ease;
+      margin-top: 2rem;
+      width: 100% !important;
+      box-sizing: border-box !important;
+    }
+
+    .league-banner-header {
+      background: #ffffff;
+      border-radius: 14px;
+      border: 1px solid #e2e8f0;
+      padding: 1.35rem 1.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+      margin-bottom: 1.75rem;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+      width: 100% !important;
+      box-sizing: border-box !important;
+    }
+
+    .league-banner-title {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+    }
+
+    .league-banner-flag {
+      width: 68px;
+      height: 68px;
+      border-radius: 14px;
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06);
+      flex-shrink: 0;
+    }
+
+    .league-banner-logo-img {
+      width: 50px;
+      height: 50px;
+      max-width: 50px;
+      max-height: 50px;
+      object-fit: contain;
+      display: block;
+      margin: auto;
+    }
+
+    .league-banner-info h2 {
+      font-size: 1.55rem;
+      color: #0f172a;
+      margin-bottom: 0.25rem;
+      font-weight: 800;
+    }
+
+    .league-banner-info span {
+      font-size: 0.9rem;
+      color: #64748b;
+      font-weight: 600;
+    }
+
+    .unified-columns {
+      display: grid !important;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) !important;
+      gap: 1.75rem !important;
+      align-items: stretch !important;
+      width: 100% !important;
+      box-sizing: border-box !important;
+    }
+
+    .unified-columns>div {
+      min-width: 0 !important;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .unified-columns .table-card {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .unified-columns .table th,
+    .unified-columns .table td {
+      padding: 0.75rem 0.65rem !important;
+      font-size: 0.88rem !important;
+    }
+
+    .table-standings th,
+    .table-standings td {
+      padding: 0.7rem 0.4rem !important;
+      font-size: 0.86rem !important;
+      text-align: center;
+    }
+
+    .table-standings th:first-child,
+    .table-standings td:first-child {
+      padding-left: 0.75rem !important;
+      width: 44px;
+    }
+
+    .table-standings th:nth-child(2),
+    .table-standings td:nth-child(2) {
+      text-align: left;
+      padding-left: 0.5rem !important;
+    }
+
+    .table-standings th:last-child,
+    .table-standings td:last-child {
+      padding-right: 0.75rem !important;
+      font-weight: 800;
+    }
+
+    .dg-positive {
+      color: #16a34a;
+      font-weight: 700;
+    }
+
+    .dg-negative {
+      color: #dc2626;
+      font-weight: 700;
+    }
+
+    .dg-zero {
+      color: #64748b;
+      font-weight: 600;
+    }
+
+    @media (max-width: 992px) {
+      .unified-columns {
+        grid-template-columns: 1fr;
+      }
+
+      .carousel-nav-btn.prev {
+        left: -8px;
+      }
+
+      .carousel-nav-btn.next {
+        right: -8px;
+      }
+    }
+
+    .standings-badge-pos {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      font-size: 0.85rem;
+    }
+
+    .standings-pos-1 {
+      background: #fef08a;
+      color: #854d0e;
+      border: 1.5px solid #facc15;
+    }
+
+    .standings-pos-2 {
+      background: #e2e8f0;
+      color: #334155;
+      border: 1.5px solid #cbd5e1;
+    }
+
+    .standings-pos-3 {
+      background: #fed7aa;
+      color: #9a3412;
+      border: 1.5px solid #fdba74;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Encabezado / Menú Común -->
+  <header class="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="nav-brand">
+        <span class="brand-icon">⚽</span>
+        <span>Fútbol Score</span>
+      </a>
+      <nav>
+        <ul class="nav-menu">
+          <li><a href="index.html" class="nav-link active">Ligas y Clasificación</a></li>
+          <li><a href="partidos.html" class="nav-link">Registrar Partido</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Contenedor Principal -->
+  <main class="main-container">
+
+    <!-- Sección de Carrusel de Ligas -->
+    <section style="margin-top: 1rem; margin-bottom: 2.5rem;">
+      <div class="section-header"
+        style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.25rem;">
+        <div>
+          <h1
+            style="font-family:Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif; font-size: 2.2rem; font-weight: 800; color: #0f172a; margin-bottom: 0.35rem; display: flex; align-items: center; gap: 0.6rem;">
+            Ligas Disponibles
+          </h1>
+          <p style="color: var(--text-muted); font-size: 1.05rem; font-weight: 500;">
+            Mira las ligas, partidos y posiciones
+          </p>
+        </div>
+        <div style="display: flex; align-items: center; gap: 1rem;">
+          <span style="font-size: 0.9rem; color: var(--text-muted); font-weight: 600;" id="contador-ligas-info">
+            Cargando ligas...
+          </span>
+
+        </div>
+      </div>
+
+      <!-- Contenedor con Flechas y Carrusel -->
+      <div class="carousel-container">
+        <button type="button" id="btn-carousel-prev" class="carousel-nav-btn prev"
+          aria-label="Liga anterior">&#10094;</button>
+
+        <div id="carousel-track" class="carousel-track">
+          <!-- Tarjetas del carrusel inyectadas por JS -->
+          <div class="empty-state" style="width: 100%; padding: 2rem;">
+            <div class="empty-icon">⏳</div>
+            <p>Cargando carrusel de ligas...</p>
+          </div>
+        </div>
+
+        <button type="button" id="btn-carousel-next" class="carousel-nav-btn next"
+          aria-label="Siguiente liga">&#10095;</button>
+      </div>
+
+      <!-- Indicadores de puntos -->
+      <div id="carousel-dots" class="carousel-indicators"></div>
+    </section>
+
+    <!-- Zona de Alertas / Notificaciones -->
+    <div id="contenedor-alerta"></div>
+
+    <!-- Módulo Unificado de la Liga Seleccionada -->
+    <section id="seccion-liga-activa" class="unified-display-section" style="display: none;">
+
+      <!-- Banner de la Liga Activa -->
+      <div class="league-banner-header">
+        <div class="league-banner-title">
+          <div id="liga-activa-flag" class="league-banner-flag"></div>
+          <div class="league-banner-info">
+            <h2 id="liga-activa-nombre">Nombre de la Liga</h2>
+            <span id="liga-activa-pais">País</span>
+          </div>
+        </div>
+        <div>
+          <a id="btn-registrar-partido-liga" href="partidos.html" class="btn btn-primary">
+            Registrar Partido en esta Liga
+          </a>
+        </div>
+      </div>
+
+      <!-- Distribución en 2 Columnas: Partidos Guardados y Clasificación -->
+      <div class="unified-columns">
+
+        <!-- Columna Izquierda: Partidos Recién Guardados -->
+        <div>
+          <div class="section-header" style="display: flex; justify-content: space-between; align-items: center;">
+            <h2>Partidos Recién Guardados</h2>
+            <span id="contador-partidos-liga" style="font-size: 0.9rem; font-weight: 700; color: var(--text-muted);">
+              0 partidos
+            </span>
+          </div>
+
+          <div class="table-card">
+            <div class="table-responsive">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th style="width: 50px;">#</th>
+                    <th>Fecha</th>
+                    <th>Equipo Local</th>
+                    <th style="text-align: center;">Marcador</th>
+                    <th>Equipo Visitante</th>
+                    <th>Resultado</th>
+                  </tr>
+                </thead>
+                <tbody id="tabla-partidos-body">
+                  <tr>
+                    <td colspan="6" class="empty-state">
+                      <div class="empty-icon">⏳</div>
+                      <p>Cargando partidos...</p>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Columna Derecha: Tabla de Clasificaciones -->
+        <div>
+          <div class="section-header" style="display: flex; justify-content: space-between; align-items: center;">
+            <h2>Clasificación</h2>
+            <span style="font-size: 0.85rem; font-weight: 600; color: var(--primary-light);">En tiempo real</span>
+          </div>
+
+          <div class="table-card">
+            <div class="table-responsive">
+              <table class="table table-standings">
+                <thead>
+                  <tr>
+                    <th style="width: 38px; text-align: center;">Pos</th>
+                    <th>Equipo</th>
+                    <th style="width: 36px; text-align: center;" title="Partidos Jugados">PJ</th>
+                    <th style="width: 36px; text-align: center;" title="Partidos Ganados">PG</th>
+                    <th style="width: 36px; text-align: center;" title="Partidos Empatados">PE</th>
+                    <th style="width: 36px; text-align: center;" title="Partidos Perdidos">PP</th>
+                    <th style="width: 36px; text-align: center;" title="Goles a Favor (Hechos)">GF</th>
+                    <th style="width: 36px; text-align: center;" title="Goles en Contra">GC</th>
+                    <th style="width: 40px; text-align: center;" title="Diferencia de Goles">DG</th>
+                    <th style="width: 44px; text-align: center;" title="Puntos (Victoria = 3 pts, Empate = 1 pt)">Pts
+                    </th>
+                  </tr>
+                </thead>
+                <tbody id="tabla-clasificacion-body">
+                  <tr>
+                    <td colspan="10" class="empty-state" style="padding: 1.5rem;">
+                      <div class="empty-icon">⏳</div>
+                      <p>Calculando posiciones...</p>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div
+              style="padding: 0.75rem 1.25rem; font-size: 0.8rem; color: var(--text-muted); background: #f8fafc; border-top: 1px solid var(--border-color);">
+              <strong>Puntaje Oficial</strong>: Victoria (PG) = 3 pts | Empate (PE) = 1 pt | Derrota (PP) = 0 pts.
+              Desempate: DG y GF.
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>© 2026 Fútbol Score - Sistema de Gestión de Ligas y Partidos. Conexión MySQL & Spring Boot.</p>
+  </footer>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const API_BASE = ''; // Las consultas pasan por el gateway que sirve esta web.
+
+      // Logos SVG oficiales de las ligas almacenados en static/images
+      const logosLigas = {
+        'Liga 1 Perú': 'images/liga1.svg',
+        'Liga 1': 'images/liga1.svg',
+        'Argentina': 'images/ligargentina.svg',
+        'Brasileirão': 'images/ligabrasil.svg',
+        'Brasileirao': 'images/ligabrasil.svg',
+        'Premier League': 'images/premier.svg',
+        'LaLiga': 'images/laliga.svg',
+        'Serie A': 'images/seriea.svg'
+      };
+
+      function obtenerLogoSVG(nombreLiga, esBanner = false) {
+        let ruta = logosLigas[nombreLiga];
+        if (!ruta) {
+          const norm = (nombreLiga || '').toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+          if (norm.includes('peru') || norm.includes('liga 1')) ruta = 'images/liga1.svg';
+          else if (norm.includes('arg')) ruta = 'images/ligargentina.svg';
+          else if (norm.includes('brasil')) ruta = 'images/ligabrasil.svg';
+          else if (norm.includes('premier')) ruta = 'images/premier.svg';
+          else if (norm.includes('laliga') || norm.includes('liga')) ruta = 'images/laliga.svg';
+          else if (norm.includes('serie a') || norm.includes('italia')) ruta = 'images/seriea.svg';
+          else ruta = 'images/liga1.svg';
+        }
+
+        const clase = esBanner ? 'league-banner-logo-img' : 'league-logo-img';
+        return `<img src="${ruta}" alt="${nombreLiga}" class="${clase}" loading="lazy" />`;
+      }
+
+      const track = document.getElementById('carousel-track');
+      const dotsContainer = document.getElementById('carousel-dots');
+      const btnPrev = document.getElementById('btn-carousel-prev');
+      const btnNext = document.getElementById('btn-carousel-next');
+      const contadorLigasInfo = document.getElementById('contador-ligas-info');
+      const seccionLigaActiva = document.getElementById('seccion-liga-activa');
+      const ligaActivaFlag = document.getElementById('liga-activa-flag');
+      const ligaActivaNombre = document.getElementById('liga-activa-nombre');
+      const ligaActivaPais = document.getElementById('liga-activa-pais');
+      const btnRegistrarPartidoLiga = document.getElementById('btn-registrar-partido-liga');
+      const tablaPartidosBody = document.getElementById('tabla-partidos-body');
+      const contadorPartidosLiga = document.getElementById('contador-partidos-liga');
+      const tablaClasificacionBody = document.getElementById('tabla-clasificacion-body');
+
+      let ligas = [];
+      let ligaSeleccionadaId = null;
+
+      // Obtener ligaId inicial de la URL si existe
+      const urlParams = new URLSearchParams(window.location.search);
+      const urlLigaId = urlParams.get('ligaId') ? parseInt(urlParams.get('ligaId'), 10) : null;
+
+      // Controles de desplazamiento del carrusel
+      btnPrev.addEventListener('click', () => {
+        track.scrollBy({ left: -280, behavior: 'smooth' });
+      });
+
+      btnNext.addEventListener('click', () => {
+        track.scrollBy({ left: 280, behavior: 'smooth' });
+      });
+
+      // 1. Cargar Ligas
+      fetch(`${API_BASE}/api/ligas`)
+        .then(res => {
+          if (!res.ok) throw new Error('Error al conectar con la base de datos');
+          return res.json();
+        })
+        .then(data => {
+          ligas = data || [];
+          if (ligas.length === 0) {
+            track.innerHTML = `
+              <div class="empty-state" style="width: 100%;">
+                <div class="empty-icon">⚽</div>
+                <p>No se encontraron ligas registradas en la base de datos.</p>
+              </div>
+            `;
+            contadorLigasInfo.textContent = '0 ligas';
+            return;
+          }
+
+          contadorLigasInfo.textContent = `${ligas.length} ligas disponibles`;
+
+          // Determinar liga seleccionada por defecto
+          const coincideUrl = ligas.find(l => l.id === urlLigaId);
+          ligaSeleccionadaId = coincideUrl ? coincideUrl.id : ligas[0].id;
+
+          renderizarCarrusel();
+          seleccionarLiga(ligaSeleccionadaId, false);
+        })
+        .catch(err => {
+          console.error('Error al cargar ligas:', err);
+          track.innerHTML = `
+            <div class="alert alert-danger" style="width: 100%; margin: 1rem;">
+              ⚠️ Error de conexión: No se pudo obtener la lista de ligas desde el servidor (${err.message}).
+            </div>
+          `;
+          contadorLigasInfo.textContent = 'Error';
+        });
+
+      // Renderizar tarjetas del carrusel
+      function renderizarCarrusel() {
+        track.innerHTML = ligas.map(liga => {
+          const logoHtml = obtenerLogoSVG(liga.nombre, false);
+          const esActiva = liga.id === ligaSeleccionadaId;
+          return `
+            <div class="carousel-card ${esActiva ? 'active' : ''}" data-id="${liga.id}" id="card-liga-${liga.id}">
+              <span class="carousel-card-badge">Activa ✓</span>
+              <div>
+                <div class="carousel-card-header">
+                  <div class="carousel-card-icon">${logoHtml}</div>
+                  <div>
+                    <div class="carousel-card-title">${liga.nombre}</div>
+                    <div class="carousel-card-subtitle">${liga.pais || 'Torneo'}</div>
+                  </div>
+                </div>
+                <p style="color: #64748b; font-size: 0.85rem; line-height: 1.4; margin-top: 0.4rem;">
+                  Ver resultados recientes y clasificación oficial.
+                </p>
+              </div>
+              <div class="carousel-card-footer">
+                <span>${esActiva ? '● Seleccionada' : 'Elegir liga'}</span>
+                <span>&rarr;</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // Renderizar puntos indicadores
+        dotsContainer.innerHTML = ligas.map(liga => `
+          <div class="carousel-dot ${liga.id === ligaSeleccionadaId ? 'active' : ''}" data-id="${liga.id}"></div>
+        `).join('');
+
+        // Listeners de clics en tarjetas
+        document.querySelectorAll('.carousel-card').forEach(card => {
+          card.addEventListener('click', () => {
+            const id = parseInt(card.getAttribute('data-id'), 10);
+            seleccionarLiga(id, true);
+          });
+        });
+
+        // Listeners de clics en puntos
+        document.querySelectorAll('.carousel-dot').forEach(dot => {
+          dot.addEventListener('click', () => {
+            const id = parseInt(dot.getAttribute('data-id'), 10);
+            seleccionarLiga(id, true);
+          });
+        });
+      }
+
+      // 2. Seleccionar Liga y cargar sus Partidos + Clasificación
+      function seleccionarLiga(ligaId, animarScroll = false) {
+        ligaSeleccionadaId = ligaId;
+        const liga = ligas.find(l => l.id === ligaId);
+        if (!liga) return;
+
+        // Actualizar tarjetas activas
+        document.querySelectorAll('.carousel-card').forEach(card => {
+          const id = parseInt(card.getAttribute('data-id'), 10);
+          if (id === ligaId) {
+            card.classList.add('active');
+            const footerSpan = card.querySelector('.carousel-card-footer span:first-child');
+            if (footerSpan) footerSpan.textContent = '● Seleccionada';
+            if (animarScroll) {
+              card.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+            }
+          } else {
+            card.classList.remove('active');
+            const footerSpan = card.querySelector('.carousel-card-footer span:first-child');
+            if (footerSpan) footerSpan.textContent = 'Elegir liga';
+          }
+        });
+
+        // Actualizar puntos
+        document.querySelectorAll('.carousel-dot').forEach(dot => {
+          const id = parseInt(dot.getAttribute('data-id'), 10);
+          dot.classList.toggle('active', id === ligaId);
+        });
+
+        // Actualizar URL sin recargar
+        const newUrl = `${window.location.pathname}?ligaId=${ligaId}`;
+        window.history.replaceState({ path: newUrl }, '', newUrl);
+
+        // Mostrar sección de detalle
+        seccionLigaActiva.style.display = 'block';
+
+        // Actualizar encabezado de la liga seleccionada
+        const bannerLogoHtml = obtenerLogoSVG(liga.nombre, true);
+        ligaActivaFlag.innerHTML = bannerLogoHtml;
+        ligaActivaNombre.textContent = liga.nombre;
+        ligaActivaPais.textContent = `País / Región: ${liga.pais || 'Internacional'}`;
+        btnRegistrarPartidoLiga.href = `partidos.html?ligaId=${liga.id}`;
+
+        // Cargar Partidos y Clasificación
+        cargarPartidos(ligaId);
+        cargarClasificacion(ligaId);
+      }
+
+      // 3. Cargar Partidos de la Liga Seleccionada
+      function cargarPartidos(ligaId) {
+        tablaPartidosBody.innerHTML = `
+          <tr>
+            <td colspan="6" class="empty-state">
+              <div class="empty-icon">⏳</div>
+              <p>Cargando partidos recién guardados...</p>
+            </td>
+          </tr>
+        `;
+
+        fetch(`${API_BASE}/api/partidos/liga/${ligaId}`)
+          .then(res => {
+            if (!res.ok) throw new Error('Error al cargar partidos de la liga');
+            return res.json();
+          })
+          .then(partidos => {
+            if (!partidos || partidos.length === 0) {
+              contadorPartidosLiga.textContent = '0 partidos';
+              tablaPartidosBody.innerHTML = `
+                <tr>
+                  <td colspan="6" class="empty-state">
+                    <div class="empty-icon">⚽</div>
+                    <p>Aún no hay partidos registrados en esta liga.</p>
+                    <div style="margin-top: 0.75rem;">
+                      <a href="partidos.html?ligaId=${ligaId}" class="btn btn-primary" style="padding: 0.5rem 1rem; font-size: 0.85rem;">
+                        ➕ Registrar el primer partido
+                      </a>
+                    </div>
+                  </td>
+                </tr>
+              `;
+              return;
+            }
+
+            contadorPartidosLiga.textContent = `${partidos.length} partido${partidos.length > 1 ? 's' : ''}`;
+
+            tablaPartidosBody.innerHTML = partidos.map((p, index) => {
+              let resultadoBadge = '';
+              const gLocal = p.golesLocal != null ? p.golesLocal : 0;
+              const gVis = p.golesVisitante != null ? p.golesVisitante : 0;
+
+              if (gLocal > gVis) {
+                resultadoBadge = `<span style="color: #16a34a; font-weight: 700;">Gana ${p.local ? p.local.nombre : 'Local'}</span>`;
+              } else if (gVis > gLocal) {
+                resultadoBadge = `<span style="color: #2563eb; font-weight: 700;">Gana ${p.visitante ? p.visitante.nombre : 'Visitante'}</span>`;
+              } else {
+                resultadoBadge = `<span style="color: #64748b; font-weight: 700;">Empate</span>`;
+              }
+
+              const fecha = p.fecha || 'Reciente';
+
+              return `
+                <tr>
+                  <td style="color: var(--text-muted); font-size: 0.85rem; font-weight: 600;">#${p.id || (index + 1)}</td>
+                  <td style="white-space: nowrap; font-size: 0.9rem;">${fecha}</td>
+                  <td class="team-cell">${p.local ? p.local.nombre : 'Local'}</td>
+                  <td style="text-align: center;">
+                    <span class="badge-score">${gLocal} - ${gVis}</span>
+                  </td>
+                  <td class="team-cell">${p.visitante ? p.visitante.nombre : 'Visitante'}</td>
+                  <td>${resultadoBadge}</td>
+                </tr>
+              `;
+            }).join('');
+          })
+          .catch(err => {
+            console.error('Error al cargar partidos:', err);
+            tablaPartidosBody.innerHTML = `
+              <tr>
+                <td colspan="6" class="empty-state" style="color: var(--danger);">
+                  ⚠️ Error al cargar los partidos de esta liga.
+                </td>
+              </tr>
+            `;
+          });
+      }
+
+      // 4. Cargar Tabla de Clasificación de la Liga Seleccionada
+      function cargarClasificacion(ligaId) {
+        tablaClasificacionBody.innerHTML = `
+          <tr>
+            <td colspan="10" class="empty-state" style="padding: 1.5rem;">
+              <div class="empty-icon">⏳</div>
+              <p>Calculando posiciones...</p>
+            </td>
+          </tr>
+        `;
+
+        fetch(`${API_BASE}/api/clasificacion/liga/${ligaId}`)
+          .then(res => {
+            if (!res.ok) throw new Error('Error al cargar clasificación');
+            return res.json();
+          })
+          .then(clasificaciones => {
+            renderizarClasificacion(clasificaciones);
+          })
+          .catch(err => {
+            console.error('No se pudo consultar la clasificación:', err);
+            tablaClasificacionBody.innerHTML = '<tr><td colspan="10">No se pudo cargar la clasificación. Comprueba los servicios.</td></tr>';
+          });
+      }
+
+      function renderizarClasificacion(lista) {
+        if (!lista || lista.length === 0) {
+          tablaClasificacionBody.innerHTML = `
+            <tr>
+              <td colspan="10" class="empty-state" style="padding: 1.5rem;">
+                <p>No hay datos suficientes para la tabla.</p>
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        tablaClasificacionBody.innerHTML = lista.map((item, index) => {
+          const pos = item.posicion || (index + 1);
+          let badgeClass = '';
+          if (pos === 1) badgeClass = 'standings-badge-pos standings-pos-1';
+          else if (pos === 2) badgeClass = 'standings-badge-pos standings-pos-2';
+          else if (pos === 3) badgeClass = 'standings-badge-pos standings-pos-3';
+          else badgeClass = 'standings-badge-pos';
+
+          const nombre = item.equipoNombre || 'Equipo';
+          const pj = item.partidosJugados != null ? item.partidosJugados : 0;
+          const pg = item.partidosGanados != null ? item.partidosGanados : 0;
+          const pe = item.partidosEmpatados != null ? item.partidosEmpatados : 0;
+          const pp = item.partidosPerdidos != null ? item.partidosPerdidos : 0;
+          const gf = item.golesFavor != null ? item.golesFavor : 0;
+          const gc = item.golesContra != null ? item.golesContra : 0;
+          const dg = item.diferenciaGoles != null ? item.diferenciaGoles : (gf - gc);
+          const dgClass = dg > 0 ? 'dg-positive' : (dg < 0 ? 'dg-negative' : 'dg-zero');
+          const dgSign = dg > 0 ? `+${dg}` : `${dg}`;
+          const puntos = item.puntos != null ? item.puntos : (pg * 3 + pe);
+
+          return `
+            <tr>
+              <td style="text-align: center;">
+                <span class="${badgeClass}">${pos}</span>
+              </td>
+              <td style="font-weight: 600; color: var(--text-main); white-space: nowrap;">
+                ${nombre}
+              </td>
+              <td style="text-align: center; color: var(--text-muted); font-weight: 600;">${pj}</td>
+              <td style="text-align: center; font-weight: 600; color: #16a34a;">${pg}</td>
+              <td style="text-align: center; font-weight: 600; color: #d97706;">${pe}</td>
+              <td style="text-align: center; font-weight: 600; color: #dc2626;">${pp}</td>
+              <td style="text-align: center; font-weight: 600;">${gf}</td>
+              <td style="text-align: center; font-weight: 600; color: #64748b;">${gc}</td>
+              <td style="text-align: center;" class="${dgClass}">${dgSign}</td>
+              <td style="text-align: center; font-weight: 800; color: var(--primary-light); font-size: 1.05rem;">
+                ${puntos}
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      
+    });
+  </script>
+</body>
+
+</html>

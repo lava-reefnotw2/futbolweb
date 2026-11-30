@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistema de Fútbol | Partidos y Marcadores</title>
+  <link rel="stylesheet" href="css/estilos.css?v=20261004d">
+  <style>
+    .nav-container {
+      max-width: 1420px !important;
+      width: 100% !important;
+      margin: 0 auto !important;
+      box-sizing: border-box !important;
+    }
+
+    .main-container {
+      max-width: 1420px !important;
+      width: 100% !important;
+      margin: 1.5rem auto !important;
+      padding: 0 1.5rem !important;
+      box-sizing: border-box !important;
+    }
+
+    .partidos-grid-layout {
+      display: grid !important;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) !important;
+      gap: 1.75rem !important;
+      align-items: start !important;
+      width: 100% !important;
+      box-sizing: border-box !important;
+    }
+
+    .partidos-grid-layout>div {
+      min-width: 0 !important;
+    }
+
+    @media (max-width: 992px) {
+      .partidos-grid-layout {
+        grid-template-columns: 1fr !important;
+      }
+    }
+
+    .standings-badge-pos {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      font-size: 0.8rem;
+    }
+
+    .standings-pos-1 {
+      background: #fef08a;
+      color: #854d0e;
+      border: 1px solid #facc15;
+    }
+
+    .standings-pos-2 {
+      background: #e2e8f0;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+    }
+
+    .standings-pos-3 {
+      background: #fed7aa;
+      color: #9a3412;
+      border: 1px solid #fdba74;
+    }
+
+    .table-clean-standings {
+      border-collapse: collapse !important;
+      width: 100% !important;
+      border: none !important;
+      text-align: left;
+    }
+
+    .table-clean-standings th {
+      background: #f8fafc !important;
+      color: #64748b !important;
+      font-size: 0.78rem !important;
+      font-weight: 700 !important;
+      text-transform: uppercase !important;
+      letter-spacing: 0.5px !important;
+      padding: 0.65rem 0.35rem !important;
+      border: none !important;
+      border-bottom: 2px solid #e2e8f0 !important;
+    }
+
+    .table-clean-standings td {
+      padding: 0.65rem 0.35rem !important;
+      border: none !important;
+      border-bottom: 1px solid #f1f5f9 !important;
+      font-size: 0.85rem !important;
+      vertical-align: middle !important;
+      background: transparent !important;
+    }
+
+    .table-clean-standings th:first-child,
+    .table-clean-standings td:first-child {
+      padding-left: 0.5rem !important;
+      width: 36px;
+    }
+
+    .table-clean-standings th:nth-child(2),
+    .table-clean-standings td:nth-child(2) {
+      padding-left: 0.4rem !important;
+      text-align: left;
+    }
+
+    .table-clean-standings th:last-child,
+    .table-clean-standings td:last-child {
+      padding-right: 0.5rem !important;
+      width: 36px;
+    }
+
+    .table-clean-standings tbody tr {
+      transition: background-color 0.15s ease;
+    }
+
+    .table-clean-standings tbody tr:hover td {
+      background-color: #f8fafc !important;
+    }
+
+    .table-clean-standings tbody tr:last-child td {
+      border-bottom: none !important;
+    }
+
+    .dg-positive {
+      color: #16a34a;
+      font-weight: 700;
+    }
+
+    .dg-negative {
+      color: #dc2626;
+      font-weight: 700;
+    }
+
+    .dg-zero {
+      color: #64748b;
+      font-weight: 600;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Encabezado / Menú Común -->
+  <header class="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="nav-brand">
+        <span class="brand-icon">⚽</span>
+        <span>Fútbol Score</span>
+      </a>
+      <nav>
+        <ul class="nav-menu">
+          <li><a href="index.html" class="nav-link">Ligas y Clasificación</a></li>
+          <li><a href="partidos.html" class="nav-link active">Registrar Partido</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Contenedor Principal -->
+  <main class="main-container">
+
+    <!-- Barra de Selección de Liga -->
+    <section class="filter-bar">
+      <div class="filter-group">
+        <label for="select-liga">Liga Activa:</label>
+        <select id="select-liga" class="form-control" style="font-weight: 600;">
+          <option value="" disabled selected>Cargando ligas...</option>
+        </select>
+      </div>
+      <div id="info-liga-pais" style="color: var(--text-muted); font-size: 0.95rem; font-weight: 500;">
+        <!-- Se completa con JS -->
+      </div>
+    </section>
+
+    <!-- Zona de Alertas / Notificaciones -->
+    <div id="contenedor-alerta"></div>
+
+    <!-- Contenedor Principal en 2 Columnas: Partidos a la izquierda y Clasificación a la derecha -->
+    <div class="partidos-grid-layout">
+
+      <!-- Columna Izquierda: Registro y Listado de Partidos -->
+      <div>
+        <!-- Formulario de Registro de Partido -->
+        <section class="match-board-card">
+          <div class="section-header">
+            <h2>Registrar Nuevo Partido</h2>
+            <p style="color: var(--text-muted); font-size: 0.95rem; margin-top: 0.25rem;">
+              Ingresa los equipos enfrentados y el marcador final obtenido.
+            </p>
+          </div>
+
+          <form id="form-partido">
+            <div class="match-form-grid">
+              <!-- Equipo Local y Goles Local -->
+              <div class="team-box">
+                <label class="team-label local" for="select-local">
+                  <span>🏠</span> Equipo Local
+                </label>
+                <select id="select-local" class="form-control" required>
+                  <option value="" disabled selected>Selecciona equipo local</option>
+                </select>
+                <div style="margin-top: 0.5rem; text-align: center;">
+                  <label for="goles-local"
+                    style="font-size: 0.85rem; color: var(--text-muted); display: block; margin-bottom: 0.35rem;">
+                    Goles Local
+                  </label>
+                  <input type="number" id="goles-local" class="form-control score-input" min="0" step="1" value="0"
+                    required>
+                </div>
+              </div>
+
+              <!-- Separador VS -->
+              <div class="vs-divider">
+                <span class="vs-badge">VS</span>
+              </div>
+
+              <!-- Equipo Visitante y Goles Visitante -->
+              <div class="team-box">
+                <label class="team-label visitante" for="select-visitante">
+                  <span>✈️</span> Equipo Visitante
+                </label>
+                <select id="select-visitante" class="form-control" required>
+                  <option value="" disabled selected>Selecciona equipo visitante</option>
+                </select>
+                <div style="margin-top: 0.5rem; text-align: center;">
+                  <label for="goles-visitante"
+                    style="font-size: 0.85rem; color: var(--text-muted); display: block; margin-bottom: 0.35rem;">
+                    Goles Visitante
+                  </label>
+                  <input type="number" id="goles-visitante" class="form-control score-input" min="0" step="1" value="0"
+                    required>
+                </div>
+              </div>
+            </div>
+
+            <div class="match-extra-grid">
+              <div>
+                <label for="fecha-partido"
+                  style="font-weight: 600; font-size: 0.9rem; margin-bottom: 0.4rem; display: block;">
+                  📅 Fecha del Encuentro:
+                </label>
+                <input type="date" id="fecha-partido" class="form-control" required>
+              </div>
+              <div>
+                <button type="submit" id="btn-guardar" class="btn btn-primary btn-block"
+                  style="padding: 0.85rem 1.4rem;">
+                  💾 Guardar Partido
+                </button>
+              </div>
+            </div>
+          </form>
+        </section>
+
+        <!-- Tabla de Partidos Guardados -->
+        <section>
+          <div class="section-header"
+            style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+            <h2>📋 Partidos Registrados en esta Liga</h2>
+            <span id="contador-partidos" style="font-size: 0.9rem; font-weight: 600; color: var(--text-muted);">0
+              partidos</span>
+          </div>
+
+          <div class="table-card">
+            <div class="table-responsive">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Fecha</th>
+                    <th>Equipo Local</th>
+                    <th style="text-align: center;">Marcador</th>
+                    <th>Equipo Visitante</th>
+                    <th>Resultado</th>
+                  </tr>
+                </thead>
+                <tbody id="tabla-partidos-body">
+                  <tr>
+                    <td colspan="6" class="empty-state">
+                      <div class="empty-icon">⏳</div>
+                      <p>Cargando partidos guardados...</p>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Columna Derecha: Marcador de Clasificaciones ubicado a la derecha -->
+      <div id="columna-clasificacion">
+        <div class="table-card" style="padding: 1.25rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+            <h3
+              style="margin: 0; font-size: 1.2rem; font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 0.5rem;">
+              Clasificación
+            </h3>
+            <span id="badge-liga-clasificacion" class="status-badge status-active" style="font-weight: 700;">Liga</span>
+          </div>
+
+          <div
+            style="margin-bottom: 0.9rem; font-size: 0.8rem; background: #f8fafc; border: 1px solid #e2e8f0; padding: 0.45rem 0.75rem; border-radius: 8px; color: #475569; display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: space-between;">
+            <span>Victoria: <strong style="color: #16a34a;">3 pts</strong></span>
+            <span>Empate: <strong style="color: #d97706;">1 pt</strong></span>
+            <span>Derrota: <strong style="color: #dc2626;">0 pts</strong></span>
+          </div>
+
+          <div class="table-responsive" style="border-radius: 8px; border: 1px solid #f1f5f9;">
+            <table class="table table-clean-standings" style="margin: 0;">
+              <thead>
+                <tr>
+                  <th style="width: 44px; text-align: center;">Pos</th>
+                  <th>Equipo</th>
+                  <th style="width: 32px; text-align: center;" title="Partidos Jugados">PJ</th>
+                  <th style="width: 32px; text-align: center;" title="Partidos Ganados">PG</th>
+                  <th style="width: 32px; text-align: center;" title="Partidos Empatados">PE</th>
+                  <th style="width: 32px; text-align: center;" title="Partidos Perdidos">PP</th>
+                  <th style="width: 32px; text-align: center;" title="Goles a Favor">GF</th>
+                  <th style="width: 32px; text-align: center;" title="Goles en Contra">GC</th>
+                  <th style="width: 36px; text-align: center;" title="Diferencia de Goles">DG</th>
+                  <th style="width: 40px; text-align: center;" title="Puntos">Pts</th>
+                </tr>
+              </thead>
+              <tbody id="tabla-clasificacion-body">
+                <tr>
+                  <td colspan="10" class="empty-state" style="padding: 1.5rem; text-align: center;">Calculando
+                    posiciones...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div style="margin-top: 0.85rem; font-size: 0.78rem; color: #64748b;">
+            <span> </span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>© 2026 Fútbol Score - Sistema de Gestión de Ligas y Partidos. Conexión MySQL & Spring Boot.</p>
+  </footer>
+
+  <script src="js/partidos.js"></script>
+</body>
+
+</html>
