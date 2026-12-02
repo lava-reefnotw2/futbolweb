@@ -1,4 +1,4 @@
-﻿param([string]$JavaHome = $env:JAVA_HOME)
+param([string]$JavaHome = $env:JAVA_HOME)
 $ErrorActionPreference = 'Stop'
 $projectRoot = $PSScriptRoot
 if (-not $JavaHome) {

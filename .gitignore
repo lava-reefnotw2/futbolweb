@@ -4,4 +4,10 @@ logs/
 .DS_Store
 Thumbs.db
 .idea/
+.vs/
+.vscode/
 *.iml
+PC1-BD-Config/
+PC2-Microservicios/
+PC3-Microservicios/
+PC4-Eureka-Gateway/
